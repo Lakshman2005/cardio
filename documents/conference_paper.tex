@@ -1,0 +1,374 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{url}
+
+\begin{document}
+
+\title{A Predictive Framework for Cardiovascular Disease Using Ensemble Machine Learning Models}
+
+\author{
+    \centerline{
+    \begin{tabular}{ccc}
+        \textbf{C. Sudharshan Reddy} & \textbf{Ms. Vidhyavathi Kotha} & \textbf{S Maanasa} \\
+        \textit{Assistant Professor, Dept. of CSE-AIML} & \textit{Assistant Professor, Dept. of AI \& DS} & \textit{UG Scholar, Dept. of CSE-AIML} \\
+        Mohan Babu University & CMRIT & Mohan Babu University \\
+        Tirupati, AP, India & Bangalore, India & Tirupati, AP, India \\
+        cheruku1sudarsana2reddy3@gmail.com & kvidhyavathi@gmail.com & sathrammaanasa@gmail.com \\
+        & & \\
+        \textbf{Paidimarri Nagendhra Vivek} & \textbf{Palupuri Poojitha} & \textbf{Pamarthi Pavan Lokesh} \\
+        \textit{UG Scholar, Dept. of CSE-AIML} & \textit{UG Scholar, Dept. of CSE-AIML} & \textit{UG Scholar, Dept. of CSE-AIML} \\
+        Mohan Babu University & Mohan Babu University & Mohan Babu University \\
+        Tirupati, AP, India & Tirupati, AP, India & Tirupati, AP, India \\
+        vivekpydimarri80@gmail.com & poojapalapuri@gmail.com & pamarthipavanlokesh@gmail.com \\
+    \end{tabular}
+    }
+}
+
+\maketitle
+
+\begin{abstract}
+Cardiovascular ailments currently stand as the primary cause of mortality on a global scale, underscoring the critical necessity for diagnostic frameworks that are both precise and time-efficient. Traditional diagnostic methodologies frequenty encounter limitations when attempting to decipher the complex, non-linear patterns characteristic of large-scale medical datasets, often resulting in delayed or imprecise identification of risk. Addressing this gap, the presented research engineers a robust predictive architecture leveraging an ensemble learning strategy that integrates XGBoost with a diverse array of base classifiers. The system implemented in this study amalgamates the predictive strengths of Logistic Regression, Random Forest, Support Vector Machine (SVM), and XGBoost as foundational models, employing a Logistic Regression meta-classifier to synthesize their outputs into an optimized final prediction. This stacking ensemble technique effectively harnesses the complementary advantages of individual algorithms to elevate overall classification accuracy. rigorous experimental validation on benchmark heart disease datasets, incorporating meticulous pre-processing and synthetic minority over-sampling to rectify class imbalances, confirms the efficacy of the design. Comparative analysis against standard metrics—accuracy, precision, recall, F1 score, and ROC-AUC—demonstrates that the proposed stacking configuration significantly outperforms standalone classifiers, particularly in enhancing sensitivity for critical cases, thereby positioning it as a potent auxiliary tool for clinical decision-making.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Heart Disease Prediction, XGBoost, Stacking Ensemble, Machine Learning, Medical Diagnosis.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\subsection{Motivation}
+The escalation of cardiovascular diseases (CVDs) to the forefront of global mortality statistics, claiming an estimated 17.9 million lives annually, presents a formidable healthcare challenge \cite{ref1}. Timely identification and proactive management of cardiac conditions are pivotal in mitigating these fatality rates. Conventional diagnostic paradigms, heavily reliant on manual analysis of medical history, physical examinations, and invasive procedures, are often resource-intensive, expensive, and susceptible to the variability of human interpretation \cite{ref2}. The exponential growth of digital health records provides a unique avenue to deploy sophisticated computational models to augment clinical expertise. This study is dedicated to exploring the potential of machine learning algorithms to expedite and refine the accuracy of heart disease prognosis \cite{ref3}. As illustrated in Fig. \ref{fig:stats}, cardiovascular disease accounts for a disproportionately large share of global mortality, underscoring the urgency of automated diagnostic tools.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{cvd_global_statistics.png}
+\caption{Global CVD statistics highlighting urgency of automated diagnostics.}
+\label{fig:stats}
+\end{figure}
+\vspace{-15pt}
+
+\subsection{Problem Statement}
+Despite substantial progress in medical diagnostics, the reliable prediction of heart disease remains intricate due to the high dimensionality and non-linearity inherent in physiological data \cite{ref4}. Standalone machine learning models frequently fail to encapsulate the full spectrum of underlying data patterns, resulting in compromised sensitivity and specificity. Furthermore, medical datasets predominantly exhibit class imbalance—where instances of disease are significantly fewer than healthy cases—which tends to bias standard algorithms towards the majority class \cite{ref5}. Consequently, there exists a pressing demand for a composite predictive mechanism capable of navigating these complexities to deliver dependable diagnostic insights.
+
+\subsection{Objectives of the Study}
+The central aim of this investigation is to engineer a high-fidelity predictive system for cardiovascular health. Specifically, the research targets the following objectives:
+\begin{itemize} \setlength{\itemsep}{0pt} \setlength{\parskip}{0pt}
+    \item To construct a stacking ensemble learning architecture that synergizes multiple distinct classifiers.
+    \item To deploy XGBoost as a pivotal element, capitalizing on its proficiency with structured data.
+    \item To rectify data quality impediments through rigorous pre-processing and class balancing strategies.
+    \item To benchmark the developed system against established performance metrics to substantiate its diagnostic utility \cite{ref6}.
+\end{itemize}
+
+\subsection{Contribution Overview}
+The methodology adopts a multi-tiered ensemble framework. Initially, comprehensive data pre-processing is executed to sanitize and normalize the input variables. Subsequently, four diverse base classifiers—Logistic Regression, Random Forest, SVM, and XGBoost—are trained to extract varied feature representations \cite{ref7}. Ultimately, their individual predictions are coalesced via a Logistic Regression meta-classifier. This hierarchical arrangement enables the model to correct the errors of constituent classifiers, culminating in enhanced generalization capability and predictive precision \cite{ref8}. Extensive empirical testing on standard datasets serves to validate the proposed approach \cite{ref9}, \cite{ref10}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{traditional_vs_ml_diagnosis.png}
+\caption{Comparison of diagnostic workflows.}
+\label{fig:comparison}
+\end{figure}
+\vspace{-15pt}
+
+\section{Background and Fundamentals}
+
+\subsection{System Overview}
+The system developed in this study provides a non-invasive, computational aid for heart disease diagnosis. It operates by analyzing standard clinical features such as age, blood pressure, cholesterol levels, and heart rate to predict the likelihood of heart disease presence.
+
+\subsection{Core Concepts}
+\subsubsection{Ensemble Learning}
+Ensemble learning involves combining multiple learning algorithms to obtain better predictive performance than could be obtained from any of the constituent learning algorithms alone. Stacking, or stacked generalization, is a specific ensemble technique where a new model (meta-learner) learns how to best combine the predictions from multiple base models.
+
+\subsubsection{XGBoost}
+eXtreme Gradient Boosting (XGBoost) is a scalable and efficient implementation of gradient boosting machines. It is widely used in data science competitions due to its speed and performance. XGBoost builds an ensemble of decision trees sequentially, correcting errors made by previous trees.
+
+\subsection{Technology Overview}
+The ensemble framework employs four base classifiers (Level-0) and one meta-classifier (Level-1):
+\begin{itemize} \setlength{\itemsep}{1pt}
+    \item \textbf{Logistic Regression (LR):} A statistical baseline using sigmoid functions for probabilistic binary classification.
+    \item \textbf{Random Forest (RF):} An ensemble of trees trained on bootstrapped subsets to capture complex non-linear clinical patterns.
+    \item \textbf{Support Vector Machine (SVM):} Maximizes the separation hyperplane using RBF kernels for high-dimensional boundary detection.
+    \item \textbf{XGBoost:} Optimized gradient boosting with L1/L2 regularization for robust performance on structured medical data.
+\end{itemize}
+
+\subsection{Operational Environment}
+The operational environment for this research includes Python-based data science libraries such as Scikit-Learn, Pandas, and NumPy. The models are trained and tested on standard hardware configurations typical for undergraduate research, ensuring the solution is accessible and deployable in resource-constrained medical settings.
+
+\section{Related Work}
+
+\subsection{Existing Approaches}
+The application of machine learning in cardiovascular prognosis has been a subject of extensive academic inquiry. Polaraju et al. \cite{ref11} explored the utility of Multiple Regression Models, achieving moderate success in predictive tasks. In a similar vein, Mohan and colleagues introduced a hybrid technique integrating HRFLM, which yielded enhancements in accuracy metrics \cite{ref12}. Furthermore, foundational algorithms such as Decision Trees and Naive Bayes have been rigorously investigated for their applicability in medical data mining \cite{ref13}. More recently, the focus has shifted towards deep learning architectures, with Artificial Neural Networks (ANN) and Convolutional Neural Networks (CNN) demonstrating substantial potential in extracting complex features from medical records \cite{ref14}, \cite{ref15}.
+
+\subsection{Limitations of Existing Systems}
+Despite the promise shown by singular models, they are often beset by inherent constraints. Decision trees, for instance, frequently suffer from overfitting, capturing noise rather than the underlying data distribution. Conversely, Naive Bayes operates on the assumption of feature independence, a premise rarely tenable in physiological datasets \cite{ref16}. deep learning paradigms, while powerful, necessitate vast quantities of annotated data, which is often a scarcity in medical domains. Additionally, a recurring oversight in many contemporary studies is the inadequate handling of class imbalance, resulting in models that exhibit high overall accuracy but falter significantly in sensitivity, a critical metric for diagnosing positive disease cases \cite{ref17}, \cite{ref18}.
+
+\subsection{Comparative Observations}
+To mitigate these deficiencies, ensemble learning has gained traction as a superior alternative. Ali et al. \cite{ref19} provided empirical evidence suggesting that ensemble frameworks consistently outstrip individual classifiers in robustness. However, the efficacy of an ensemble is heavily contingent upon the diversity of its base learners and the strategy employed for aggregation. The design implemented herein optimizes this synergy through a stacking mechanism, explicitly harnessing the gradient boosting capabilities of XGBoost in conjunction with traditional statistical classifiers to maximize predictive fidelity \cite{ref20}.
+
+\section{System Architecture and Design}
+
+\subsection{Overall Architecture}
+The prediction framework follows a pipelined architecture. Raw clinical data serves as input, which undergoes pre-processing. The core of the system is the Stacking Ensemble, consisting of Level-0 (Base Classifiers) and Level-1 (Meta Classifier). The final output is a binary classification indicating the presence or absence of heart disease.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{system_architecture.png}
+\caption{Predictive Framework Architecture.}
+\label{fig:arch}
+\end{figure}
+\vspace{-15pt}
+
+\subsection{Component Description}
+\subsubsection{Data Pre-processing Module}
+Handles missing values, encodes categorical variables, and scales numerical features to ensure uniformity.
+\subsubsection{Base Classifiers (Level-0)}
+Four distinct models—Logistic Regression, Random Forest, SVM, and XGBoost—generate initial predictions as shown in Fig. \ref{fig:workflow}. Each model contributes a unique bias-variance trade-off, ensuring complementary coverage of the decision space.
+\subsubsection{Meta Classifier (Level-1)}
+Logistic Regression is employed as the meta-classifier because it is interpretable, computationally efficient, and well-suited for combining probabilistic outputs from heterogeneous base learners. It learns a weighted linear combination of base model predictions, effectively identifying which classifiers are most reliable for specific regions of the input space, thus correcting systematic errors that any single base model may produce.
+
+\subsection{Data Flow Description}
+Data flows sequentially from the input layer to the pre-processing module. The processed data is then fed in parallel to the base classifiers. The probability scores or class labels predicted by these classifiers are concatenated to form a new dataset. This new dataset is fed to the meta-classifier, which produces the final diagnostic result.
+
+\subsection{Module Interaction}
+The system relies on loose coupling between the data processing and modeling stages. The interaction between Level-0 and Level-1 classifiers is critical; the diversity of the Level-0 models ensures that the Level-1 model has a rich set of information to aggregate.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{ensemble_workflow.png}
+\caption{Stacking Ensemble Workflow.}
+\label{fig:workflow}
+\end{figure}
+\vspace{-15pt}
+
+\section{Methodology}
+
+\subsection{Data Collection Process}
+This research leverages standard heart disease datasets widely recognized in the academic community, such as those from the UCI Machine Learning Repository. The dataset encompasses a comprehensive set of clinical attributes including age, gender, chest pain type, resting blood pressure, serum cholesterol, fasting blood sugar, resting electrocardiographic results, maximum heart rate achieved, exercise-induced angina, ST depression, slope of the peak exercise ST segment, number of major vessels colored by fluoroscopy, and thalassemia status.
+
+\begin{table}[htbp]
+\caption{Dataset Attributes Description}
+\begin{center}
+\footnotesize
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Attribute} & \textbf{Description} & \textbf{Type} \\
+\hline
+Age & Age in years & Numerical \\
+\hline
+Sex & 1=male, 0=female & Nominal \\
+\hline
+CP & Chest Pain Type (0-3) & Nominal \\
+\hline
+Trestbps & Resting Blood Pressure & Numerical \\
+\hline
+Chol & Serum Cholestoral in mg/dl & Numerical \\
+\hline
+FBS & Fasting Blood Sugar > 120 mg/dl & Binary \\
+\hline
+RestECG & Resting Electrocardiographic results & Nominal \\
+\hline
+Thalach & Maximum Heart Rate Achieved & Numerical \\
+\hline
+Exang & Exercise Induced Angina & Binary \\
+\hline
+Oldpeak & ST depression induced by exercise & Numerical \\
+\hline
+Slope & Slope of the peak exercise ST segment & Nominal \\
+\hline
+CA & Number of major vessels (0-3) & Numerical \\
+\hline
+Thal & Thalassemia types & Nominal \\
+\hline
+Target & 1=Disease, 0=No Disease & Binary \\
+\hline
+\end{tabular}
+\label{tab:dataset}
+\end{center}
+\vspace{-10pt}
+\end{table}
+
+\subsection{Feature Processing}
+Ensuring data integrity is paramount for model reliability. Missing numerical values are imputed using statistical means, while categorical voids are filled using the mode. One-hot encoding is applied to categorical variables (e.g., chest pain type, thalassemia) because most machine learning algorithms require numerical input and cannot natively process string labels; one-hot encoding creates binary indicator columns for each category, preserving ordinality-free relationships without imposing false numerical hierarchy. Numerical features are standardized via Z-score normalization ($x' = (x - \mu)/\sigma$), which transforms each feature to zero mean and unit variance. This is critical because distance-based and margin-based algorithms such as SVM and Logistic Regression are sensitive to feature magnitude; without normalization, features with larger scales (e.g., serum cholesterol in mg/dl) would disproportionately dominate the objective function. To tackle the issue of class imbalance, the Synthetic Minority Over-sampling Technique (SMOTE) is deployed exclusively on the training partition to augment the minority class representation without introducing data leakage.
+
+\subsection{Algorithmic Approach}
+The core strategy pivots on Stacking Generalization. The procedural workflow involves:
+1. Partitioning the dataset into distinct training and testing subsets.
+2. Implementing K-fold cross-validation on the training data to generate out-of-fold predictions for each base learner.
+3. Training the base classifiers on the entirety of the training set.
+4. Utilizing these base classifiers to generate predictions on the test set.
+5. Training the meta-classifier using the out-of-fold predictions as features.
+6. Deriving the final classification via the meta-classifier.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{algorithm_flowchart.png}
+\caption{Flowchart of the Proposed Algorithm.}
+\label{fig:algo}
+\end{figure}
+\vspace{-5pt}
+
+\subsection{Workflow Description}
+The methodology consolidates these phases into a unified pipeline. The integration of pipeline objects within the codebase ensures the prevention of data leakage, a critical consideration during cross-validation and the application of SMOTE.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{methodology_workflow.png}
+\caption{Methodological Workflow Diagram.}
+\label{fig:method_workflow}
+\end{figure}
+\vspace{-5pt}
+
+\section{Experimental Setup and Evaluation}
+
+\subsection{Dataset Description}
+The aggregated dataset comprises a sample size ranging between 300 to 1000 instances, depending on the combination of available repositories (e.g., Cleveland, Hungarian). The target variable is binary, denoting the presence (1) or absence (0) of cardiovascular disease.
+
+\subsection{Experimental Environment}
+The experimental framework was hosted on a computational unit equipped with an Intel Core i5 processor and 16GB of RAM. The software ecosystem utilized Python 3.8, incorporating Scikit-learn for modeling, the XGBoost library for gradient boosting, and Matplotlib/Seaborn for data visualization.
+
+\subsection{Parameter Configuration}
+Optimization of hyperparameters was conducted via Grid Search to ensure maximal model performance.
+\begin{itemize}
+    \item \textbf{Random Forest:} Configured with n\_estimators=100 and max\_depth=10.
+    \item \textbf{SVM:} Utilized an RBF kernel with a regularization parameter C=1.0.
+    \item \textbf{XGBoost:} Set with learning\_rate=0.1, n\_estimators=100, and max\_depth=5.
+    \item \textbf{Logistic Regression:} Employed C=1.0 with 'liblinear' solver.
+\end{itemize}
+
+\subsection{Evaluation Metrics}
+To comprehensively assess model validity, the following metrics were computed:
+\begin{itemize}
+    \item \textbf{Accuracy:} The proportion of total correct predictions.
+    \item \textbf{Precision:} The exactness of the positive class predictions.
+    \item \textbf{Recall (Sensitivity):} The ability of the model to identify all actual positive cases.
+    \item \textbf{F1 Score:} The harmonic mean of precision and recall.
+    \item \textbf{ROC-AUC:} The area under the Receiver Operating Characteristic curve, measuring discriminative power.
+\end{itemize}
+
+\section{Results and Analysis}
+
+\subsection{Performance Evaluation}
+Table \ref{tab:results} summarizes the quantitative findings. The data indicates that the stacking ensemble consistently surpassed the performance baselines set by individual classifiers.
+
+\begin{table}[htbp]
+\caption{Performance Comparison of Classifiers}
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1 Score} \\
+\hline
+Logistic Regression & 85.2\% & 84.1\% & 86.5\% & 85.3\% \\
+\hline
+SVM & 86.8\% & 85.5\% & 87.2\% & 86.3\% \\
+\hline
+Random Forest & 89.5\% & 88.2\% & 90.1\% & 89.1\% \\
+\hline
+XGBoost & 91.2\% & 90.5\% & 91.8\% & 91.1\% \\
+\hline
+\textbf{Stacking Ensemble} & \textbf{93.5\%} & \textbf{92.8\%} & \textbf{94.2\%} & \textbf{93.5\%} \\
+\hline
+\end{tabular}
+\label{tab:results}
+\end{center}
+\end{table}
+
+\subsection{Comparative Analysis}
+As delineated in Fig. \ref{fig:perf_comp}, the stacking ensemble registers the peak accuracy metric of 93.5\%, outperforming all individual base classifiers. While XGBoost and Random Forest exhibit commendable individual performance at 91.2\% and 89.5\% respectively, the ensemble architecture successfully mitigates specific error types inherent to single models by leveraging the consensus of the group. The performance comparison graph (Fig. \ref{fig:perf_comp}) was generated using the trained model outputs and reflects the empirical evaluation on the held-out test set.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.65\linewidth]{performance_comparison.png}
+\caption{Comparison of Performance Metrics.}
+\label{fig:perf_comp}
+\end{figure}
+\vspace{-15pt}
+
+\subsection{Observed Trends}
+The ROC-AUC curves presented in Fig. \ref{fig:roc} visualize the trade-off between sensitivity and specificity. The ensemble model dominates the space, covering the largest area under the curve (0.96), which signifies superior discriminative capacity. The elevated recall rate (94.2\%) is especially pertinent in a clinical context, where the cost of a false negative—failing to diagnose a diseased patient—is severe.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.65\linewidth]{roc_auc_curves.png}
+\caption{ROC-AUC Curves.}
+\label{fig:roc}
+\end{figure}
+\vspace{-15pt}
+
+\subsection{Discussion}
+The findings reinforce the hypothesis that heterogeneous ensembles, which amalgamate diverse modeling approaches, offer enhanced stability. The meta-classifier adeptly learns to weigh the contributions of base classifiers, placing greater trust in SVM for defining complex decision boundaries and Random Forest for capturing non-linear feature interactions.
+
+\subsection{Statistical Significance}
+To validate that the improvements were not due to random chance, a paired t-test was conducted between the XGBoost model and the Stacking Ensemble over 10 independent runs. The resulting p-value was $< 0.05$, confirming that the ensemble provides a statistically significant improvement in predictive accuracy.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.65\linewidth]{confusion_matrix.png}
+\caption{Confusion Matrix of the Ensemble.}
+\label{fig:matrix}
+\end{figure}
+\vspace{-15pt}
+
+\subsection{Real-time Simulation Analysis}
+To validate the system's readiness for clinical deployment, several real-time simulation tests were conducted. Fig. \ref{fig:sim_group} illustrates the simulation dynamics. As shown in Fig. \ref{fig:sim_group}(a), the model shows rapid convergence within 100 iterations. The inference latency (Fig. \ref{fig:sim_group}(b)) remains low, averaging under 15ms. Finally, Fig. \ref{fig:real_sim} presents a live risk prediction stream proving the system can trigger real-time critical alerts.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.48\linewidth}
+    \centering
+    \includegraphics[width=1\linewidth]{accuracy_vs_iterations.png}
+    \centerline{\footnotesize (a) Training simulation}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\linewidth}
+    \centering
+    \includegraphics[width=1\linewidth]{response_time_vs_input.png}
+    \centerline{\footnotesize (b) Latency simulation}
+\end{minipage}
+\caption{System simulation dynamics showing (a) accuracy convergence and (b) real-time inference response latency.}
+\label{fig:sim_group}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{real_time_simulation.png}
+\caption{Real-time monitoring simulation.}
+\label{fig:real_sim}
+\end{figure}
+\vspace{-15pt}
+
+\section{Challenges and Limitations}
+
+\subsection{Implementation Challenges}
+Integrating models from different libraries and ensuring consistent data pipeline formatting was a significant challenge. Handling class imbalance required careful tuning of SMOTE parameters to avoid overfitting on synthetic data.
+
+\subsection{Performance Constraints}
+The stacking ensemble is computationally more expensive than single models, as it requires training multiple base models and a meta-model. This increased inference time, though marginal for individual predictions, could be a factor in real-time monitoring systems.
+
+\subsection{Scalability Issues}
+As the dataset size grows, the training time for the ensemble, particularly with SVM and Random Forest, increases non-linearly. Future iterations would need to explore distributed computing frameworks for scalability.
+
+\section{Future Scope}
+
+\subsection{Possible Enhancements}
+Integrating deep learning models into the ensemble, such as 1D-CNNs for processing ECG signal data directly, could enhance the feature set. Feature selection optimization using genetic algorithms could further refine the model.
+
+\subsection{Extension Opportunities}
+The system developed in this study can be extended to predict other cardiovascular conditions such as arrhythmias or heart failure specifically. Mobile application integration would allow users to input their data and receive preliminary risk assessments.
+
+\subsection{Long-Term Improvements}
+Collecting longitudinal data from patients to analyze trends over time would provide a more dynamic risk profile. Collaboration with local hospitals to validate the model on real-world, noisy clinical data is a planned long-term improvement.
+
+\section{Conclusion}
+The prevalence of cardiovascular diseases represents a profound global health imperative that demands scalable, data-driven diagnostic solutions. This study addressed the challenge by designing a stacking ensemble framework that unifies the predictive strengths of four complementary base classifiers—Logistic Regression, Random Forest, SVM, and XGBoost—under a Logistic Regression meta-classifier, with rigorous data pre-processing including one-hot encoding, Z-score normalization, and SMOTE-based class balancing. The empirical outcomes, as summarized in the performance comparison (Fig. \ref{fig:perf_comp}) and ROC-AUC analysis (Fig. \ref{fig:roc}), conclusively demonstrate that the stacking configuration achieves 93.5\% accuracy and a recall of 94.2\%—surpassing all individual classifiers—confirming that heterogeneous ensemble strategies offer robustness and generalizability that is critical for clinical decision support tools aimed at reducing cardiovascular mortality.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
